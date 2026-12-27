@@ -170,7 +170,7 @@ $('pp').onclick=$('toca').onclick=cambia;
 
 /* ---- sonido del papel: ruido con muchos chasquidos cortos, hecho aquí mismo ---- */
 const papel=sr=>{
-  const n=Math.round(sr*1.5),d=new Float32Array(n);
+  const n=Math.round(sr*.7),d=new Float32Array(n);
   const tiron=(t0,dur,vol)=>{ /* un rasgón = cientos de fibras que se parten */
     const total=Math.round(dur*420);
     for(let k=0;k<total;k++){
@@ -180,17 +180,17 @@ const papel=sr=>{
       for(let i=0;i<len&&i0+i<n;i++){const r=Math.random()*2-1,alto=r-a;a+=f*(r-a);d[i0+i]+=alto*v*Math.exp(-4*i/len)+a*v*.5*Math.exp(-6*i/len)}
     }
   };
-  tiron(0,.2,1);tiron(.17,.5,.85);tiron(.55,.5,.6);tiron(.95,.5,.22);
+  tiron(0,.16,1);tiron(.12,.32,.8);tiron(.36,.28,.3);
   let max=0;for(const v of d)max=Math.max(max,Math.abs(v));
   for(let i=0;i<n;i++)d[i]=Math.tanh(d[i]/max*2.6)*.85;
   return d;
 };
 let ctx,ras;
-try{ctx=new (window.AudioContext||window.webkitAudioContext)();ras=ctx.createBuffer(1,Math.round(ctx.sampleRate*1.5),ctx.sampleRate);ras.getChannelData(0).set(papel(ctx.sampleRate))}catch{}
+try{ctx=new (window.AudioContext||window.webkitAudioContext)();ras=ctx.createBuffer(1,Math.round(ctx.sampleRate*.7),ctx.sampleRate);ras.getChannelData(0).set(papel(ctx.sampleRate))}catch{}
 const suenaPapel=()=>{if(!ras)return;ctx.resume();const f=ctx.createBufferSource();f.buffer=ras;f.connect(ctx.destination);f.start()};
 /* la canción entra bajita y sube cuando el papel termina de caer */
 const volumen=v=>{try{if(mp3)mp3.volume=v;else if(listo)yt.setVolume(v*100)}catch{}};
-const entra=()=>{const t0=performance.now();const id=setInterval(()=>{const k=Math.min(1,Math.max(0,(performance.now()-t0-700)/1500));volumen(.15+.85*k);if(k===1)clearInterval(id)},60);volumen(.15)};
+const entra=()=>{const t0=performance.now();const id=setInterval(()=>{const k=Math.min(1,Math.max(0,(performance.now()-t0-450)/1000));volumen(.15+.85*k);if(k===1)clearInterval(id)},60);volumen(.15)};
 
 /* ---- papel de regalo que se rompe desde donde se toca ---- */
 const foto=new Image();foto.src='papel.jpg';
